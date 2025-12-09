@@ -1,0 +1,1837 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>HYLM - Chapter 1 : 당신은 누구?</title>
+  <style>
+    @font-face {
+    font-family: 'GyeonggiMillenniumBackground';
+    src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2410-3@1.0/Batang_Regular.woff') format('woff');
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'GyeonggiMillenniumBackground';
+    src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2410-3@1.0/Batang_Bold.woff') format('woff');
+    font-weight: 700;
+    font-display: swap;
+}
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "GyeonggiMillenniumBackground", system-ui, sans-serif;
+    }
+    html, body, * {
+    font-family: 'GyeonggiMillenniumBackground', serif !important;
+}
+
+
+    html, body {
+    font-family: 'GyeonggiMillenniumBackground', serif;
+    line-height: 1.48;
+}
+
+
+    body {
+      width: 100%;
+  height: 100%;
+  overflow: hidden;
+
+      background: #000;
+      color: #f7f2ff;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ===== 전체 게임 영역 (16:9) ===== */
+    .game-container {
+      width: 1278px;
+      height: 798px; 
+      border-radius: 10px;
+      padding: 20px;
+      background: #000;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.7);
+      position: relative;
+      overflow: hidden;
+
+ position: fixed;       /* 화면 고정 */
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%)
+
+
+    }
+
+    .game-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      position: relative;
+      z-index: 5;
+    }
+
+    .header-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .game-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .chapter-label {
+      font-size: 13px;
+      opacity: 0.7;
+    }
+
+    .phase-label {
+      font-size: 12px;
+      opacity: 0.8;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(233, 213, 255, 0.6);
+      background: rgba(24, 24, 35, 0.9);
+    }
+
+    .game-main {
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      padding: 16px 18px;
+      height: calc(100% - 60px);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      background: transparent;
+    }
+
+    /* ===== PNG 레이어 ===== */
+    #bg {
+      position: absolute;
+      inset: 0;
+      background: center/100% 100% no-repeat url("bg_room.png");
+      z-index: 0;
+    }
+
+    #frame {
+      position: absolute;
+      inset: -1px;
+      background: center/contain no-repeat url("ui_frame.png");
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .scene,
+    .memory-flare {
+      position: relative;
+      z-index: 2;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* 공통 버튼 */
+    .btn {
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(10, 8, 20, 0.9);
+      color: #faf5ff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.16s ease-out;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 0 12px rgba(224, 180, 255, 0.35);
+      border-color: rgba(233, 213, 255, 0.8);
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    /* ===== 루아 캐릭터 PNG ===== */
+    .character-area {
+      height: 340px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      position: relative;
+      margin-bottom: 12px;
+    }
+
+    .lua-img {
+      width: 1000px;
+      height: auto;
+      image-rendering: crisp-edges;
+      filter: drop-shadow(0 0 22px rgba(186, 142, 255, 0.7));
+      transform: translateY(250px);
+
+      /* ⭐ 루아를 대사창보다 뒤 레이어로 */
+      position: relative;
+      z-index: 3;
+    }
+
+    .lua-img.glow {
+      filter: drop-shadow(0 0 22px rgba(186, 142, 255, 0.7));
+    }
+
+    /* ===== 대사 영역 (ui_dialogue.png) ===== */
+    .dialogue-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+
+    }
+    .dialogue-box {
+  margin-top: auto;
+  border-radius: 8px;
+  border: none;
+  background: center bottom/60% 100% no-repeat url("ui_dialogue.png");
+  padding: 24px 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;  /* 위(이름줄)와 아래(선택지/내용) 사이 간격 균등 */
+  gap: 8px;
+
+  /* 고정 크기 */
+  width: 100%;
+  height: 180px;          /* ← 대사창 높이. 원하면 숫자만 조정하면 됨 */
+
+  /* 대사창을 가장 위 레이어로 */
+  position: relative;
+  z-index: 10;
+  overflow: hidden;       /* 박스 밖으로 넘치는 건 숨김 */
+}
+
+    #scene-explore .dialogue-box {
+  background: center bottom/100% 100% no-repeat url("ui_dialogue.png");
+}
+
+    .dialogue-header-line {
+       position: relative;
+  height: 40px;
+    }
+
+    .speaker {
+     font-weight: 600;
+  font-size: 13px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 1);
+  border: 2px solid rgba(196, 181, 253, 0.5);
+  white-space: nowrap;
+
+  /* 항상 대사창 위쪽 중앙에 고정 */
+  position: absolute;
+  top: -5px;           /* 위에서 약간 아래 */
+  left: 50%;
+  transform: translateX(-50%);
+  margin-right: 0;    /* 오른쪽 여백 필요 없음 */
+    }
+
+    .dialogue-text {
+    font-size: 14px;
+  line-height: 1.6;
+  opacity: 0.95;
+  text-align: center;
+
+  display: block;
+  margin-top: 28px; 
+  
+  /* 대사 표시 영역 고정 + 스크롤 */
+  max-height: 80px;    /* 텍스트 들어가는 높이. 부족하면 100~120으로 늘려도 됨 */
+  overflow-y: auto;
+    }
+#scene-intro .dialogue-text {
+  margin-top: 42px;   /* 숫자를 키우면 더 아래로 내려감 (예: 32, 40) */
+}
+
+
+    .dialogue-controls {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+
+      /* ⭐ 버튼도 대사창 위에 */
+      position: relative;
+      z-index: 10;
+    }
+
+    /* ---- 이하 동일 ---- */
+
+
+    .dialogue-right {
+      margin-left: auto;
+      display: flex;
+      gap: 8px;
+    }
+
+    /* ===== 플레이어 선택지 (ui_choice.png) ===== */
+    .choice-container {
+      display: flex;
+  gap: 15px;
+  justify-content: center;
+
+  /* ui_dialogue 박스 안에서 고정 위치 */
+  position: absolute;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+
+  /* 필요하면 여백 조금 */
+  padding: 1px 2px;
+    }
+
+    .choice-container.hidden {
+      display: none;
+    }
+
+    .choice-btn {
+      border: none;
+      background: center/contain no-repeat url("ui_choice.png");
+      color: #fff;
+      padding: 10px 24px;
+      min-width: 230px;
+      font-size: 15px;
+      cursor: pointer;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .choice-btn:hover {
+      filter: brightness(1.05);
+      transform: translateY(-1px);
+    }
+
+    /* ===== 탐색 레이아웃 ===== */
+    .explore-layout {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 12px;
+      height: 100%;
+    }
+
+
+
+
+    .room-area {
+      border-radius: 5px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      background: rgba(0, 0, 0, 0.5);
+      position: relative;
+      padding: 10px;
+      overflow: hidden;
+    }
+
+    .room-label {
+      font-size: 15px;
+      opacity: 0.1;
+      margin-bottom: 4px;
+    }
+
+    .room-objects {
+      position: relative;
+      height: 600px;
+      border-radius: 3px;
+      background: transparent;
+      overflow: hidden;
+    }
+    /* 🔦 손전등 오버레이 */
+.flashlight-overlay {
+  z-index: 1000; 
+  position: absolute;
+  inset: 0;
+  pointer-events: none;  /* 오버레이가 클릭 막지 않게 */
+  z-index: 5;
+   mix-blend-mode: multiply;
+
+  /* 기본 위치: 가운데 */
+  --x: 50%;
+  --y: 50%;
+
+  background: radial-gradient(
+    circle at var(--x) var(--y),
+    transparent 40px,          /* 이 반경 안은 밝게 */
+    rgba(0, 0, 0, 0.85) 120px   /* 바깥은 어둡게 */
+  );
+}
+
+
+    .object-btn {
+      position: absolute;
+      z-index: 1;
+      padding: 6px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(15, 14, 34, 0.86);
+      font-size: 15px;
+      cursor: pointer;
+      transition: all 0.16s ease-out;
+      filter: brightness(0.3);
+      transition: filter 0.2s ease;
+    }
+
+    .object-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 12px rgba(233, 213, 255, 0.5);
+    }
+
+    .object-btn span {
+      opacity: 0.84;
+    }
+
+    .object-btn.visited {
+      opacity: 0.4;
+      cursor: default;
+      box-shadow: none;
+    }
+
+    .object-bookshelf {
+      left: 10%;
+      bottom: 70%;
+    }
+
+    .object-desk {
+      left: 42%;
+      bottom: 12%;
+    }
+
+    .object-shelf {
+      right: 8%;
+      bottom: 30%;
+    }
+
+    
+
+    @keyframes candlePulse {
+      0%, 100% { opacity: 0.5; }
+      50% { opacity: 0.9; }
+    }
+
+    .log-and-inventory {
+      border-radius: 3px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: rgba(0, 0, 0, 0.55);
+    }
+
+    .log-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 15px;
+      opacity: 0.85;
+      position: relative;
+  padding-top: 14px; 
+    }
+    .log-header span {
+  position: absolute;
+  top: -4px;              /* 숫자 줄이면 위로, 늘리면 아래로 */
+  left: 50%;              /* 가운데 정렬 */
+  transform: translateX(-50%);
+  
+  /* 선택 사항: 살짝 태그 느낌 */
+  padding: 2px 10px;
+  background: rgba(15, 23, 42, 0.95);
+  border-radius: 999px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+    .log-box {
+      flex: 1;
+      border-radius: 5px;
+      border: 1.7px solid #CABEB1;
+      padding: 8px 9px;
+      font-size: 15px;
+      line-height: 1.6;
+      background: #1D1F2D;
+      overflow-y: auto;
+      max-height: 280px;
+      margin-top: 4px;
+    }
+
+    .log-box.closed {
+      max-height: 0;
+      padding-top: 0;
+      padding-bottom: 0;
+      border-width: 0;
+      overflow: hidden;
+    }
+
+    .log-entry + .log-entry {
+      margin-top: 4px;
+    }
+
+    /* ===== Memory / 인벤토리 패널 (ui_memory.png) ===== */
+    .inventory-box {
+      border-radius: 3px;
+      border: 1.7px solid #CABEB1;
+      padding: 18px 24px;
+      background: center/cover no-repeat url("ui_memory.png");
+      font-size: 15px;
+       position: relative;
+  padding-top: 26px;
+    }
+
+    .inventory-label {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      opacity: 0.9;
+      margin-bottom: 8px;
+        position: absolute;
+  top: 6px;                  /* 위/아래 조절 */
+  left: 50%;                 /* 가운데 정렬 */
+  transform: translateX(-50%);
+
+  /* 옵션: 제목 강조 스타일 */
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+      
+    }
+
+    .cards-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+
+       justify-content: center;   /* 🔥 카드들 수평 가운데 */
+  align-items: center;       /* 옵션: 수직 가운데 */
+    }
+
+    .card-small {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 3px;
+
+  padding: 6px 10px;
+  font-size: 15px;
+  text-align: center;
+  color: #ffffff;
+
+  min-width: 60px;
+}
+
+
+
+    .inventory-footer {
+      margin-top: 8px;
+      font-size: 13px;
+      opacity: 0.9;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* ===== 카드 팝업 ===== */
+    .card-popup {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  /* 배경: 게임북 넘길 때 화면 어둡게 */
+  background: radial-gradient(circle at center, rgba(0, 0, 0, 0.65), rgba(0, 0, 0, 0.95));
+
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease-out;
+  z-index: 80;
+}
+
+
+    .card-popup.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .card-popup-inner {
+      padding: 20px 26px;
+  border-radius: 3px;
+
+  /* 게임북 카드 느낌의 테두리 */
+  border: 2px solid #CABEB1;
+  box-shadow:
+    0 8px 18px rgba(0, 0, 0, 0.8),
+    0 0 0 3px rgba(30, 20, 10, 0.8);
+
+  /* 낡은 종이(양피지) 느낌의 배경 */
+  background:
+    radial-gradient(circle at top, rgba(255, 255, 255, 0.5), transparent 60%),
+    linear-gradient(135deg, #f5e2c4, #e8d0aa, #f3e0c0);
+
+  text-align: center;
+  animation: cardPop 0.33s ease-out;
+
+  /* 카드 안만 살짝 다른 느낌의 폰트(게임북 느낌) */
+  font-family: "Georgia", "Times New Roman", serif;
+}
+
+    @keyframes cardPop {
+      from { transform: scale(0.8); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .card-name {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(90, 60, 30, 0.95);
+  margin-bottom: 4px;
+}
+
+
+    .card-word {
+  font-size: 26px;
+  font-weight: 700;
+  margin-top: 4px;
+  letter-spacing: 0.1em;
+  color: #3e2410;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+
+    .popup-hint {
+  margin-top: 12px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: rgba(80, 50, 25, 0.9);
+}
+
+
+    /* ===== 퍼즐 레이아웃 ===== */
+    .puzzle-layout {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 14px;
+      height: 100%;
+    }
+
+    /* 퍼즐 문장박스를 이미지로 교체 */
+.puzzle-sentence {
+  position: relative;
+
+  /* 박스 테두리/배경 제거 */
+  border: none;
+  border-radius: 0;
+  background: transparent;
+
+  /* 책 이미지 배경 */
+  background-image: url("memory_word.png");   /* ← 파일명 맞게 수정 */
+  background-repeat: no-repeat;
+  background-size: contain;  /* 필요하면 cover 로 바꿔도 됨 */
+  background-position: left center;
+
+
+  /* 이미지 비율 맞추려고 높이/여백 지정 */
+    padding-top: 280px;   /* ↓ 숫자 키우면 더 아래로 내려감 */
+  padding-left: 260px;  /* → 숫자 키우면 더 오른쪽으로 감 */
+  padding-right: 80px;  /* 오른쪽 여백 */
+  padding-bottom: 80px; /* 아래 여백 */
+    border: none;
+  background-color: transparent;
+  color: #3b2a1a;
+  /*   위      오른쪽  아래   왼쪽  → 글씨가 책 안쪽 하얀 네모에 오도록 위치 조정용 */
+  
+  font-size: 22px;
+  line-height: 1.8;
+}
+
+.puzzle-sentence > div:nth-child(2) {
+  max-width: 380px;      /* 글 줄 길이 제한 – 필요 없으면 지워도 됨 */
+}
+
+    .slot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 72px;
+      min-height: 28px;
+      padding: 2px 4px;
+      margin: 0 2px;
+      border-radius: 6px;
+      border: 1px dashed rgba(148, 163, 184, 0.9);
+      background: rgba(255, 255, 255, 0.3);
+      font-size: 22px;
+      transition: all 0.12s ease-out;
+       color: #3b2a1a !important;
+    }
+
+    .slot.active {
+      border-style: solid;
+      border-color: rgba(196, 181, 253, 1);
+      box-shadow: 0 0 14px rgba(196, 181, 253, 0.9);
+      transform: translateY(-1px);
+    }
+
+    .slot.correct {
+      border-style: solid;
+      border-color: rgba(74, 222, 128, 1);
+      box-shadow: 0 0 10px rgba(74, 222, 128, 0.9);
+    }
+
+  .puzzle-sidebar {
+  
+  padding-bottom: 16px;
+  background: rgba(28, 28, 48, 0.8);
+  border: 1px solid rgba(202, 190, 177, 0.6);
+  border-radius: 8px;
+  padding: 20px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;  /* 가운데 정렬 */
+  gap: 14px;
+   width: 400px;
+    height: 370px; !important;
+     margin-top: 150px;
+}
+
+/* ⭐ 제목 스타일 */
+.puzzle-sidebar .puzzle-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #f8f0ff;
+  text-align: center;
+  letter-spacing: 0.08em;
+  margin-bottom: 4px;
+}
+
+.dialogue-text,
+.speaker,
+.choice-btn,
+.draggable-card {
+  font-size: 17px;   /* 원하는 전역 글자 크기 */
+}
+
+
+    .draggable-card {
+      margin: 4px 0;
+      padding: 6px 8px;
+      border-radius: 3px;
+      border: 1px solid rgba(233, 213, 255, 0.9);
+      background: center/contain.no-repeat url("ui_choice.png");
+      font-size: 18px;
+      letter-spacing: 0.18em;
+      text-align: center;
+      cursor: grab;
+      user-select: none;
+      color: #f9f5ff;
+    }
+
+    .draggable-card.dragging {
+      opacity: 0.6;
+    }
+
+    .draggable-card.disabled {
+      opacity: 0.4;
+      cursor: default;
+      box-shadow: none;
+    }
+
+    .puzzle-message {
+      font-size: 14px;
+      min-height: 30px;
+      opacity: 0.9;
+    }
+
+    /* ===== 기억 연출 ===== */
+    .memory-flare {
+      position: absolute;
+      inset: -20%;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at center, rgba(254, 249, 195, 0.2), transparent 60%),
+        radial-gradient(circle at top, rgba(248, 250, 252, 0.15), transparent 70%);
+      opacity: 0;
+      mix-blend-mode: screen;
+      transition: opacity 0.3s ease-out;
+      z-index: 4;
+    }
+
+    .memory-flare.on {
+      opacity: 1;
+      animation: memoryPulse 1.6s ease-out.forwards;
+    }
+
+    @keyframes memoryPulse {
+      0% { opacity: 1; transform: scale(1); }
+      70% { opacity: 1; transform: scale(1.1); }
+      100% { opacity: 0; transform: scale(1.2); }
+    }
+
+    /* ===== 향기 파티클 (노란 이펙트) 완전 비활성화 ===== */
+    .scent-particles,
+    .scent-particles.on {
+      display: none !important;
+    }
+
+    /* ===== 엔딩 텍스트 ===== */
+    .ending-text {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px;
+      font-size: 15px;
+      line-height: 1.9;
+      text-align: center;
+    }
+
+    .ending-highlight {
+      color: #f4e4a6;
+      font-weight: 700;
+    }
+
+    .tagline {
+      font-size: 14px;
+      opacity: 0.8;
+      margin-top: 6px;
+    }
+
+    .scene {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      animation: fadeIn 0.28s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== 엔딩 씬에서 캐릭터가 텍스트를 가리지 않도록 별도 조정 ===== */
+#scene-ending .lua-img {
+  z-index: 0;              /* 엔딩에서는 텍스트보다 뒤로 */
+}
+
+#scene-ending .ending-text {
+  position: relative;
+  z-index: 5;
+
+  /* 박스 위치 (위로 올리고 싶으면 -값, 내리고 싶으면 -값 줄이기) */
+  transform: translateY(-230px);
+
+  /* 박스 크기 / 모양 */
+  max-width: 580px;              /* 박스 가로 폭 */
+  margin: 0 auto;                /* 가운데 정렬 */
+  padding: 18px 24px;            /* 안쪽 여백 */
+  border-radius: 3px;           /* 모서리 둥글기 */
+
+  background: rgba(0, 0, 0, 0.9); /* 배경 색/투명도 */
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.85);
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+
+
+    @media (max-width: 900px) {
+      .game-container {
+        width: 100%;
+        height: 100vh;
+        border-radius: 0;
+      }
+      .game-main {
+        height: calc(100vh - 60px);
+      }
+      .explore-layout,
+      .puzzle-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+/* 공통 이미지 버튼 스타일 */
+.object-btn {
+  width: 120px;        /* 이미지 크기 */
+  height: 120px;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+
+  border: none;        /* 기존 버튼 테두리 제거 */
+  background-color: transparent;
+  cursor: pointer;
+}
+
+/* 개별 이미지 지정 */
+.object-bookshelf {
+  background-image: url("search1.png");
+}
+
+.object-desk {
+  background-image: url("search2.png");
+}
+
+.object-shelf {
+  background-image: url("search3.png");
+}
+
+#logToggleBtn {
+  margin-left: auto;
+  position: relative;
+  right: -8px;   /* 오른쪽으로 더 이동 */
+  top: -2px; 
+
+/* 사용할 단어 카드 — 폰트 크기 변경 */
+.puzzle-sidebar > div:first-child {
+   font-size: 24px !important;  
+  font-weight: 700;           /* 선택: 강조 */
+}
+
+.puzzle-message {
+  text-align: center;
+  font-size: 15px;
+  opacity: 0.9;
+  line-height: 1.5;
+  padding: 4px 0;
+  width: 100%;
+}
+
+/* 퍼즐 카드(마법/약물/향기)를 세로 1열로 정렬 */
+/* 카드들을 가로로 가운데 정렬 */
+#puzzleCards {
+  width: 100%;
+  display: flex;
+  flex-direction: row;     /* 가로 정렬 */
+  justify-content: center; /* 중앙 */
+  align-items: center;
+  gap: 30px;               /* 카드 간격 */
+  margin-top: 6px;
+}
+#puzzleCards .draggable-card {
+  width: 110px;
+  padding: 10px 4px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1.5px solid rgba(233, 213, 255, 0.7);
+  border-radius: 6px;
+  color: #fff;
+  font-size: 18px;
+  letter-spacing: 0.1em;
+  text-align: center;
+  cursor: grab;
+  transition: all 0.15s ease-out;
+}
+
+#puzzleCards .draggable-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 0 10px rgba(200, 160, 255, 0.4);
+}
+
+
+
+  </style>
+</head>
+<body>
+  <audio id="bgm" src="GAME_BGM.mp3" loop></audio>
+<div class="game-container">
+  <div class="game-header">
+    <div class="header-left">
+      <div class="game-title">Witch's Lost Memory</div>
+      <div class="chapter-label">CHAPTER 1 — “당신은 누구?”</div>
+    </div>
+    <div class="phase-label" id="phaseLabel">PHASE : 첫 만남</div>
+  </div>
+
+  <div class="game-main">
+    <!-- PNG 배경 / 프레임 -->
+    <div id="bg"></div>
+    <div id="frame"></div>
+
+    <!-- 공통 메모리 플레어 -->
+    <div class="memory-flare" id="memoryFlare"></div>
+
+    <!-- ===== 도입 씬 ===== -->
+    <section id="scene-intro" class="scene">
+      <div class="character-area">
+        <img id="luaMain" class="lua-img" src="lua_neutral.png" alt="루아" />
+      </div>
+
+      <div class="dialogue-area">
+        <div class="dialogue-box">
+          <div class="dialogue-header-line">
+            <div class="speaker" id="introSpeaker">마녀</div>
+            <div class="dialogue-text" id="introText"></div>
+          </div>
+
+          <!-- 플레이어 선택지 -->
+          <div class="choice-container hidden" id="choiceContainer">
+            <button class="choice-btn" data-choice="help">
+              “기억을 되찾을 수 있게 도와줄게.”
+            </button>
+            <button class="choice-btn" data-choice="slow">
+              “차분하게 천천히 알아봅시다.”
+            </button>
+          </div>
+        </div>
+
+        <div class="dialogue-controls">
+          <button class="btn" id="introSkipBtn">도입 스킵</button>
+          <div class="dialogue-right">
+            <button class="btn" id="introNextBtn">다음</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 탐색 씬 ===== -->
+    <section id="scene-explore" class="scene hidden">
+      <div class="explore-layout">
+        <div class="room-area">
+          <div class="room-label">??의 작업실</div>
+          <div class="room-objects">
+          <button class="object-btn object-bookshelf" data-type="magic"></button>
+<button class="object-btn object-desk" data-type="drug"></button>
+<button class="object-btn object-shelf" data-type="scent"></button>
+
+            <div class="scent-particles" id="scentParticles"></div>
+            <div class="flashlight-overlay" id="flashlightOverlay"></div>
+          </div>
+        </div>
+        <div class="log-and-inventory">
+          <div class="log-header">
+            <span>관찰 기록</span>
+            <button class="btn" id="logToggleBtn" style="padding:3px 10px; font-size:11px;">로그 접기</button>
+          </div>
+          <div class="log-box" id="logBox">
+            <div class="log-entry">
+              나무바닥은 삐걱거리며 먼지가 가득한 어두운 작업실이다. 어딘가 익숙한 향기가 스며 있다.
+            </div>
+          </div>
+          <div class="inventory-box">
+            <div class="inventory-label">단서 카드</div>
+            <div class="cards-row" id="inventoryCards"></div>
+            <div class="inventory-footer">
+              <span id="inventoryCount">0 / 3</span>
+              <button class="btn" id="toPuzzleBtn" disabled>퍼즐로 이동</button>
+            </div>
+          </div>
+          <div class="dialogue-box">
+            <div class="dialogue-header-line">
+              <div class="speaker">??</div>
+              <div class="dialogue-text" id="exploreDialogue">
+                “이 방도 저와 관련 있겠죠, 하지만 아무것도 기억이 안 나요 같이 좀 봐줄래요?”
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ===== 카드 팝업 ===== -->
+    <div class="card-popup" id="cardPopup">
+      <div class="card-popup-inner">
+        <div class="card-name" id="cardPopupName">기억 조각 획득</div>
+        <div class="card-word" id="cardPopupWord">마법</div>
+        <div class="popup-hint">문장 퍼즐에 사용할 수 있는 단어카드를 얻었습니다.</div>
+        <div style="margin-top:10px;">
+          <button class="btn" id="cardPopupCloseBtn">확인</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 퍼즐 씬 ===== -->
+    <section id="scene-puzzle" class="scene hidden">
+      <div class="puzzle-layout">
+        <div class="puzzle-sentence">
+          <div style="font-size:12px; opacity:0.75; margin-bottom:6px;">
+            기억 조각을 끌어다 문장을 완성하세요.
+          </div>
+          <div style="margin-top:4px;">
+            나는
+            <span class="slot" data-slot="slot1"></span>
+            을 다루고,
+            <span class="slot" data-slot="slot2"></span>
+            을 만들며,
+            <span class="slot" data-slot="slot3"></span>
+            를 남기던 존재.
+          </div>
+        </div>
+        <div class="puzzle-sidebar">
+          <div class="puzzle-title">수집한 단어 카드</div>
+          <div id="puzzleCards">
+            <div class="draggable-card" draggable="true" id="card-magic" data-word="마법">
+              마&nbsp;&nbsp;법
+            </div>
+            <div class="draggable-card" draggable="true" id="card-drug" data-word="약물">
+              약&nbsp;&nbsp;물
+            </div>
+            <div class="draggable-card" draggable="true" id="card-scent" data-word="향기">
+              향&nbsp;&nbsp;기
+            </div>
+          </div>
+          <div class="puzzle-message" id="puzzleMessage">
+            카드를 끌어 슬롯 위에 올리면 단서가 맞춰집니다.
+          </div>
+          <button class="btn" id="puzzleGiveUpBtn">배치 초기화</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 엔딩 씬 ===== -->
+    <!-- 여기 중요: class="scene hidden" (원인 1 수정) -->
+    <section id="scene-ending" class="scene hidden">
+      <div class="character-area">
+        <img id="luaEnding" class="lua-img" src="lua_smile.png" alt="루아 엔딩" />
+      </div>
+        <div class="ending-text">
+    <div>
+      <span class="ending-highlight">“기억났어요…”</span><br>
+      “저는 <span class="ending-highlight">마법</span>을 다루고,<br>
+      <span class="ending-highlight">약</span>을 만들고,<br>
+      <span class="ending-highlight">향기</span>를 남기던…<br>
+      <span class="ending-highlight">마녀였어요.</span>”
+    </div>
+
+    <div style="margin-top:10px;">
+      ??의 주변이 잠시 눈부시게 빛난 뒤, 다시 어둠이 내려앉는다.<br>
+      그녀의 눈동자만이 촛불보다 더 깊은 빛을 머금고 있다.
+    </div>
+
+    <div style="margin-top:10px;">
+      “하지만… 왜 혼자였는지,<br>
+      누구를 기다리고 있었는지…<br>
+      아무리 떠올려도 기억나지 않아요.”
+    </div>
+
+    <div class="tagline" style="margin-top:12px;">
+      다음 챕터 목표 — <b>「나는 왜 여기에？」</b>
+    </div>
+
+    <div style="margin-top:14px; display:flex; justify-content:center; gap:8px;">
+      <button class="btn" id="endingToMainBtn">메인화면으로</button>
+    </div>
+  </div>
+
+
+      </div>
+    </section>
+</div>
+
+<script>
+
+window.addEventListener("load", () => {
+  const bgm = document.getElementById("bgm");
+
+  // 브라우저 정책 때문에 try/catch 사용 (무음 상태 방지)
+  try {
+    bgm.volume = 0.4;   // 음량(0~1). 60% 추천
+    bgm.play();
+  } catch (e) {
+    console.log("BGM auto play blocked:", e);
+  }
+});
+document.addEventListener("click", () => {
+  const bgm = document.getElementById("bgm");
+  if (bgm.paused) bgm.play();
+}, { once: true });
+
+
+  // ===== 상태 관리 =====
+  const state = {
+    scene: "intro",
+    cards: { magic: false, drug: false, scent: false },
+    placed: { slot1: null, slot2: null, slot3: null },
+    puzzleLocked: false
+  };
+
+  const sceneIntro   = document.getElementById("scene-intro");
+  const sceneExplore = document.getElementById("scene-explore");
+  const scenePuzzle  = document.getElementById("scene-puzzle");
+  const sceneEnding  = document.getElementById("scene-ending");
+
+  const roomObjects = document.querySelector(".room-objects");
+const flashlightOverlay = document.getElementById("flashlightOverlay");
+
+  const introNextBtn = document.getElementById("introNextBtn");
+  const introSkipBtn = document.getElementById("introSkipBtn");
+  const phaseLabel   = document.getElementById("phaseLabel");
+
+  const introSpeaker = document.getElementById("introSpeaker");
+  const introText    = document.getElementById("introText");
+  const choiceContainer = document.getElementById("choiceContainer");
+  const choiceButtons = choiceContainer.querySelectorAll(".choice-btn");
+
+  const logBox          = document.getElementById("logBox");
+  const logToggleBtn    = document.getElementById("logToggleBtn");
+  const inventoryCards  = document.getElementById("inventoryCards");
+  const inventoryCount  = document.getElementById("inventoryCount");
+  const toPuzzleBtn     = document.getElementById("toPuzzleBtn");
+
+  const cardPopup       = document.getElementById("cardPopup");
+  const cardPopupName   = document.getElementById("cardPopupName");
+  const cardPopupWord   = document.getElementById("cardPopupWord");
+  const cardPopupCloseBtn = document.getElementById("cardPopupCloseBtn");
+
+  const exploreDialogue = document.getElementById("exploreDialogue");
+  const memoryFlare     = document.getElementById("memoryFlare");
+
+  const luaMain         = document.getElementById("luaMain");
+
+  const puzzleMessage   = document.getElementById("puzzleMessage");
+  const puzzleGiveUpBtn = document.getElementById("puzzleGiveUpBtn");
+
+  const scenes = [sceneIntro, sceneExplore, scenePuzzle, sceneEnding];
+
+  function setPhase(phaseText) {
+    phaseLabel.textContent = "PHASE : " + phaseText;
+  }
+
+  function showScene(targetScene, phaseText) {
+    scenes.forEach(s => s.classList.add("hidden"));
+    targetScene.classList.remove("hidden");
+    if (phaseText) setPhase(phaseText);
+  }
+
+  function addLog(text) {
+    const div = document.createElement("div");
+    div.className = "log-entry";
+    div.textContent = text;
+    logBox.appendChild(div);
+    logBox.scrollTop = logBox.scrollHeight;
+  }
+
+  // ===== 오프닝 스크립트 =====
+  const introScript = [
+    {speaker: "나레이션",
+      face: "neutral",
+      text: "…어두운 작업실, 흔들리는 촛불.<br>의자에 앉아 있던 소녀가 멍하니 눈을 떠 당신을 바라본다."
+    },
+    { 
+      speaker: "??",
+      face: "neutral",
+      text: "“...누구세요?”"
+    },
+    {
+      speaker: "??",
+      face: "think",
+      text: "“여기는… 어디죠…?<br>그리고… 당신은 누구신가요?”"
+    },
+    {
+      speaker: "플레이어",
+      face: null,
+      text: "<br>“난… 잠깐만, 나도 여기가 어디인지 모르겠어요.”"
+    },
+    {
+      speaker: "나레이션",
+      face: "neutral",
+      text: "눈 앞의 사람과 당신 주변을 둘러본다.<br>약병, 마법도구, 말린 꽃… 낯설고 친숙한 것들이 뒤섞여 있다."
+    },
+    {
+      speaker: "??",
+      face: "think",
+      text: "“저는… 저는 누구일까요?”"
+    },
+
+    {
+      speaker: "??",
+      face: "sad",
+      text: "“손끝에… 이상한 힘이 남아 있어요.<br>하지만… 아무것도 기억나지 않아요.”"
+    },
+
+    {
+      type: "choice",
+      speaker: "플레이어",
+      face: null,
+      text: "뭐라고 대답할까?"
+    },
+    {
+      speaker: "??",
+      face: "sad",
+      text: "마녀는 한 걸음 다가온다.<br>눈빛에는 두려움과 기대가 함께 섞여 있다.<br><br>“부탁이에요.<br>저를… 잊지 않게 도와주세요.”"
+    },
+    {
+      speaker: "플레이어",
+      face: null,
+      text: "“같이 기억을 찾아봐요.”"
+    },
+    {
+      speaker: "나레이션",
+      face: "neutral",
+      text: "소녀와 당신은 일단 집을 둘러보기로 한다."
+    },
+    {
+      speaker: "??",
+      face: "neutral",
+      text: "“이 방에 있는 물건들로 저에 대해 무언가 알 수 있을 것 같아요…<br>하지만 저는…그걸 혼자서 볼 용기가 없어요.”"
+    },
+    {
+      speaker: "플레이어",
+      face: null,
+      text: "“그럼 같이 한번 볼까요? <br> 첫 단서부터 찾아봐요”"
+    },
+    {
+      speaker: "??",
+      face: "smile",
+      text: "“부탁합니다.기억을 찾는 것을 도와주세요”"
+    }
+  ];
+
+  let introStep = 0;
+
+  function setLuaFace(face) {
+    if (!face) return;
+    const file =
+      face === "neutral" ? "lua_neutral.png" :
+      face === "think"   ? "lua_think.png"   :
+      face === "smile"   ? "lua_smile.png"   :
+      face === "sad"   ? "lua_sad.png"   :
+      "lua_neutral.png";
+    luaMain.src = file;
+  }
+
+  function renderIntro() {
+    const step = introScript[introStep];
+    if (!step) return;
+
+    introSpeaker.textContent = step.speaker || " ";
+    introText.innerHTML = step.text || "";
+
+    if (step.face) setLuaFace(step.face);
+
+    if (step.type === "choice") {
+      choiceContainer.classList.remove("hidden");
+      introNextBtn.disabled = true;
+    } else {
+      choiceContainer.classList.add("hidden");
+      introNextBtn.disabled = false;
+
+      if (introStep === introScript.length - 1) {
+        introNextBtn.textContent = "주위를 둘러본다";
+      } else {
+        introNextBtn.textContent = "다음";
+      }
+    }
+  }
+
+  function advanceIntro() {
+    const lastIndex = introScript.length - 1;
+
+    if (introStep >= lastIndex) {
+      state.scene = "explore";
+      showScene(sceneExplore, "탐색");
+      setLuaFace("think");
+      return;
+    }
+
+    introStep++;
+    renderIntro();
+  }
+
+  choiceButtons.forEach(btn => {
+    btn.addEventListener("click", () => {
+      const key = btn.dataset.choice;
+      let line = "";
+
+      if (key === "help") {
+        line = "“기억을 되찾을 수 있게 도와줄게.”";
+      } else {
+        line = "“차분하게 천천히 알아봅시다.”";
+      }
+
+      introSpeaker.textContent = "플레이어";
+      introText.innerHTML = line;
+      choiceContainer.classList.add("hidden");
+      introNextBtn.disabled = false;
+
+      introStep = introScript.findIndex(s => s.type === "choice") + 1;
+    });
+  });
+
+
+function updateObjectBrightness(xPercent, yPercent) {
+  const objs = document.querySelectorAll(".object-btn");
+
+  objs.forEach(obj => {
+    const rect = obj.getBoundingClientRect();
+
+    // 오브젝트 중심 좌표 계산
+    const objCenterX = rect.left + rect.width / 2;
+    const objCenterY = rect.top + rect.height / 2;
+
+    // 마우스 좌표 (percent → 실제 px)
+    const roomRect = roomObjects.getBoundingClientRect();
+    const lightX = roomRect.left + (xPercent / 100) * roomRect.width;
+    const lightY = roomRect.top + (yPercent / 100) * roomRect.height;
+
+    // 거리 계산
+    const distance = Math.hypot(objCenterX - lightX, objCenterY - lightY);
+
+    // 손전등 밝기 반경 (네가 쓰는 값에 맞춰 조절)
+    const lightRadius = 120; // 밝은 영역 반경(px)
+
+    if (distance < lightRadius) {
+      obj.style.filter = "brightness(1.3)";   // 밝아짐 ✨
+    } else {
+      obj.style.filter = "brightness(0.5)";   // 기본 어두움
+    }
+  });
+}
+
+  // ===== 카드 획득 처리 =====
+  function gainCard(type, btn) {
+    if (state.cards[type]) {
+      addLog("이미 확인한 물건이다.");
+      return;
+    }
+
+    state.cards[type] = true;
+
+    let word = "";
+    let logText = "";
+    let dialogue = "";
+
+    if (type === "magic") {
+      word = "마법";
+      logText = "책장에서 빛바랜 주문서를 발견했다. 여러 번 다뤄본 손때가 느껴진다. 책을 좋아했던 것일까?";
+      dialogue = "“이건 주문서 같아요. 제가 이걸 다뤄왔던 걸까요…?”";
+    } else if (type === "drug") {
+      word = "약물";
+      logText = "책상 위 비커와 조제도구에는 마른 약물 찌꺼기가 남아 있다. 만지기에는 위험해 보인다.";
+      dialogue = "“뭔가 제조한 흔적이 있네요. 치료를 위한 거였을까요, 아니면… 독이었을까요?”";
+    } else if (type === "scent") {
+      word = "향기";
+      logText = "선반에는 말린 꽃과 향료 병들이 가지런히 놓여 있다. 이건 꽃으로 만든 가루일까. ??에게는 익숙한 향이라고 한다.";
+      dialogue = "“이 향… 누군가를 떠올리게 하는데… 그게 누구였는지가 기억이 안 나요.”";
+      // 노란 이펙트는 CSS에서 완전히 끔
+    }
+
+    addLog(logText);
+    exploreDialogue.textContent = dialogue;
+
+    const card = document.createElement("div");
+    card.className = "card-small";
+    card.textContent = word;
+    inventoryCards.appendChild(card);
+
+    if (btn) {
+      btn.classList.add("visited");
+      btn.disabled = true;
+    }
+
+    cardPopupName.textContent = "기억 조각 획득";
+    cardPopupWord.textContent = word;
+    cardPopup.classList.add("show");
+
+    const count = Object.values(state.cards).filter(Boolean).length;
+    inventoryCount.textContent = count + " / 3";
+
+    if (count === 3) {
+      toPuzzleBtn.disabled = false;
+      exploreDialogue.textContent = "“일단 세 가지 단서가 모였어요… 저는 아무래도...”";
+    }
+  }
+
+  // ===== Drag & Drop 퍼즐 =====
+  const slots = document.querySelectorAll(".slot");
+  const draggableCards = document.querySelectorAll(".draggable-card");
+  const correctMapping = {
+    slot1: "card-magic",
+    slot2: "card-drug",
+    slot3: "card-scent"
+  };
+
+  draggableCards.forEach(card => {
+    card.addEventListener("dragstart", (e) => {
+      if (state.puzzleLocked) {
+        e.preventDefault();
+        return;
+      }
+      e.dataTransfer.setData("text/plain", card.id);
+      card.classList.add("dragging");
+    });
+    card.addEventListener("dragend", () => {
+      card.classList.remove("dragging");
+    });
+  });
+
+  slots.forEach(slot => {
+    slot.addEventListener("dragover", (e) => {
+      if (state.puzzleLocked) return;
+      e.preventDefault();
+      slot.classList.add("active");
+    });
+    slot.addEventListener("dragleave", () => {
+      slot.classList.remove("active");
+    });
+    slot.addEventListener("drop", (e) => {
+      if (state.puzzleLocked) return;
+      e.preventDefault();
+      slot.classList.remove("active");
+
+      const cardId = e.dataTransfer.getData("text/plain");
+      const card = document.getElementById(cardId);
+      if (!card) return;
+
+      for (let key in state.placed) {
+        if (state.placed[key] === cardId) {
+          state.placed[key] = null;
+        }
+      }
+
+      const slotKey = slot.dataset.slot;
+      state.placed[slotKey] = cardId;
+
+      slot.textContent = card.dataset.word || "";
+      slot.classList.remove("correct");
+
+      checkPuzzle();
+    });
+  });
+
+  function checkPuzzle() {
+    let allPlaced = true;
+    let allCorrect = true;
+
+    for (let slotKey in state.placed) {
+      const cardId = state.placed[slotKey];
+      const slot = document.querySelector(`.slot[data-slot="${slotKey}"]`);
+      if (!cardId) {
+        allPlaced = false;
+        allCorrect = false;
+        slot.classList.remove("correct");
+        continue;
+      }
+      if (correctMapping[slotKey] === cardId) {
+        slot.classList.add("correct");
+      } else {
+        allCorrect = false;
+        slot.classList.remove("correct");
+      }
+    }
+
+    if (!allPlaced) {
+      puzzleMessage.textContent = "아직 빈 슬롯이 있다. 세 가지 기억을 모두 채워야 한다.";
+      return;
+    }
+
+    if (allCorrect) {
+      puzzleMessage.textContent = "모든 조각이 맞아 떨어지는 순간, 작업실이 빛으로 가득 찬다.";
+      triggerMemorySequence();
+    } else {
+      puzzleMessage.textContent = "뭔가 어색하다. 기억의 순서를 다시 떠올려 보자.";
+    }
+  }
+
+  // ===== 기억 연출 & 엔딩 =====
+  let memoryTriggered = false;
+  function triggerMemorySequence() {
+    if (memoryTriggered) return;
+    memoryTriggered = true;
+    state.puzzleLocked = true;
+
+    memoryFlare.classList.add("on");
+
+    draggableCards.forEach(c => c.classList.add("disabled"));
+
+    setTimeout(() => {
+      showScene(sceneEnding, "엔딩");
+    }, 1400);
+  }
+
+  // ===== 이벤트 바인딩 =====
+  introNextBtn.addEventListener("click", advanceIntro);
+
+  introSkipBtn.addEventListener("click", () => {
+    state.scene = "explore";
+    showScene(sceneExplore, "탐색");
+    setLuaFace("think");
+  });
+
+  document.querySelectorAll(".object-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const type = btn.dataset.type;
+      gainCard(type, btn);
+    });
+  });
+
+  cardPopupCloseBtn.addEventListener("click", () => {
+    cardPopup.classList.remove("show");
+  });
+
+  let logOpen = true;
+  logToggleBtn.addEventListener("click", () => {
+    logOpen = !logOpen;
+    logBox.classList.toggle("closed", !logOpen);
+    logToggleBtn.textContent = logOpen ? "로그 접기" : "로그 펼치기";
+  });
+
+  toPuzzleBtn.addEventListener("click", () => {
+    state.scene = "puzzle";
+    showScene(scenePuzzle, "퍼즐");
+  });
+
+  // 🔦 손전등 모드: 마우스를 따라다니는 조명
+  if (roomObjects && flashlightOverlay) {
+    roomObjects.addEventListener("mousemove", (e) => {
+      const rect = roomObjects.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * 100;
+      const y = ((e.clientY - rect.top) / rect.height) * 100;
+      flashlightOverlay.style.setProperty("--x", x + "%");
+      flashlightOverlay.style.setProperty("--y", y + "%");
+      updateObjectBrightness(x, y);
+    });
+
+    roomObjects.addEventListener
+       document.querySelectorAll(".object-btn").forEach(obj => {
+    obj.style.filter = "brightness(0.5)";
+    });
+  }
+
+  // 초기화
+  setPhase("도입");
+  renderIntro();
+
+
+  puzzleGiveUpBtn.addEventListener("click", () => {
+    if (state.puzzleLocked) return;
+    for (let key in state.placed) {
+      state.placed[key] = null;
+    }
+    slots.forEach(slot => {
+      slot.textContent = "";
+      slot.classList.remove("correct");
+    });
+    puzzleMessage.textContent = "카드를 다시 배치해 보자.";
+  });
+
+  // 초기화
+  setPhase("도입");
+  renderIntro();
+
+ // ===== 엔딩 → 메인화면으로 이동 + 진행상태 저장 =====
+</script>
+<script>
+  // ===== 엔딩 → 메인화면 이동 + 진행상태 저장 =====
+  const endingToMainBtn = document.getElementById("endingToMainBtn");
+
+  if (endingToMainBtn) {
+    endingToMainBtn.addEventListener("click", () => {
+
+      // 1) 챕터1 클리어 플래그 저장
+      localStorage.setItem("wlm_ch1_cleared", "true");
+
+      // 2) 요약 텍스트 저장
+      const summaryText =
+`어두운 방에서 깨어난 ??는
+자신이 마법과 약을 다루던 마녀였다는 것을 떠올린다.
+
+하지만 왜 혼자였는지,
+누구를 기다리고 있었는지는 아직 기억나지 않는다.`;
+
+      localStorage.setItem("wlm_ch1_summary", summaryText);
+
+      // 3) 메인 화면 이동
+      window.location.href = "main.html";
+    });
+  }
+</script>
+
+<!-- ===== 마우스 따라다니는 파티클 스크립트 (그대로 유지) ===== -->
+<script type="text/javascript">
+var colour="#ffffff"; 
+var sparkles=50;
+
+var x=ox=400;
+var y=oy=300;
+var swide=800;
+var shigh=600;
+var sleft=sdown=0;
+var tiny=new Array();
+var star=new Array();
+var starv=new Array();
+var starx=new Array();
+var stary=new Array();
+var tinyx=new Array();
+var tinyy=new Array();
+var tinyv=new Array();
+
+window.onload=function() { if (document.getElementById) {
+  var i, rats, rlef, rdow;
+  for (var i=0; i<sparkles; i++) {
+    var rats=createDiv(3, 3);
+    rats.style.visibility="hidden";
+    rats.style.zIndex="999";
+    document.body.appendChild(tiny[i]=rats);
+    starv[i]=0;
+    tinyv[i]=0;
+    rats=createDiv(5, 5);
+    rats.style.backgroundColor="transparent";
+    rats.style.visibility="hidden";
+    rats.style.zIndex="999";
+    rlef=createDiv(1, 5);
+    rdow=createDiv(5, 1);
+    rats.appendChild(rlef);
+    rats.appendChild(rdow);
+    rlef.style.top="2px";
+    rlef.style.left="0px";
+    rdow.style.top="0px";
+    rdow.style.left="2px";
+    document.body.appendChild(star[i]=rats);
+  }
+  set_width();
+  sparkle();
+}}
+
+function sparkle() {
+  var c;
+  if (Math.abs(x-ox)>1 || Math.abs(y-oy)>1) {
+    ox=x;
+    oy=y;
+    for (c=0; c<sparkles; c++) if (!starv[c]) {
+      star[c].style.left=(starx[c]=x)+"px";
+      star[c].style.top=(stary[c]=y+1)+"px";
+      star[c].style.clip="rect(0px, 5px, 5px, 0px)";
+      star[c].childNodes[0].style.backgroundColor=
+      star[c].childNodes[1].style.backgroundColor=colour;
+      star[c].style.visibility="visible";
+      starv[c]=50;
+      break;
+    }
+  }
+  for (c=0; c<sparkles; c++) {
+    if (starv[c]) update_star(c);
+    if (tinyv[c]) update_tiny(c);
+  }
+  setTimeout("sparkle()", 40);
+}
+
+function update_star(i) {
+  if (--starv[i]==25) star[i].style.clip="rect(1px, 4px, 4px, 1px)";
+  if (starv[i]) {
+    stary[i]+=1+Math.random()*3;
+    starx[i]+=(i%5-2)/5;
+    if (stary[i]<shigh+sdown) {
+      star[i].style.top=stary[i]+"px";
+      star[i].style.left=starx[i]+"px";
+    }
+    else {
+      star[i].style.visibility="hidden";
+      starv[i]=0;
+      return;
+    }
+  }
+  else {
+    tinyv[i]=50;
+    tiny[i].style.top=(tinyy[i]=stary[i])+"px";
+    tiny[i].style.left=(tinyx[i]=starx[i])+"px";
+    tiny[i].style.width="2px";
+    tiny[i].style.height="2px";
+    tiny[i].style.backgroundColor=colour;
+    star[i].style.visibility="hidden";
+    tiny[i].style.visibility="visible"
+  }
+}
+
+function update_tiny(i) {
+  if (--tinyv[i]==25) {
+    tiny[i].style.width="1px";
+    tiny[i].style.height="1px";
+  }
+  if (tinyv[i]) {
+    tinyy[i]+=1+Math.random()*3;
+    tinyx[i]+=(i%5-2)/5;
+    if (tinyy[i]<shigh+sdown) {
+      tiny[i].style.top=tinyy[i]+"px";
+      tiny[i].style.left=tinyx[i]+"px";
+    }
+    else {
+      tiny[i].style.visibility="hidden";
+      tinyv[i]=0;
+      return;
+    }
+  }
+  else tiny[i].style.visibility="hidden";
+}
+
+document.onmousemove=mouse;
+function mouse(e) {
+  if (e) {
+    y=e.pageY;
+    x=e.pageX;
+  }
+  else {
+    set_scroll();
+    y=event.y+sdown;
+    x=event.x+sleft;
+  }
+}
+
+window.onscroll=set_scroll;
+function set_scroll() {
+  if (typeof(self.pageYOffset)=='number') {
+    sdown=self.pageYOffset;
+    sleft=self.pageXOffset;
+  }
+  else if (document.body && (document.body.scrollTop || document.body.scrollLeft)) {
+    sdown=document.body.scrollTop;
+    sleft=document.body.scrollLeft;
+  }
+  else if (document.documentElement && (document.documentElement.scrollTop || document.documentElement.scrollLeft)) {
+    sleft=document.documentElement.scrollLeft;
+    sdown=document.documentElement.scrollTop;
+  }
+  else {
+    sdown=0;
+    sleft=0;
+  }
+}
+
+window.onresize=set_width;
+function set_width() {
+  var sw_min=999999;
+  var sh_min=999999;
+  if (document.documentElement && document.documentElement.clientWidth) {
+    if (document.documentElement.clientWidth>0) sw_min=document.documentElement.clientWidth;
+    if (document.documentElement.clientHeight>0) sh_min=document.documentElement.clientHeight;
+  }
+  if (typeof(self.innerWidth)=='number' && self.innerWidth) {
+    if (self.innerWidth>0 && self.innerWidth<sw_min) sw_min=self.innerWidth;
+    if (self.innerHeight>0 && self.innerHeight<sh_min) sh_min=self.innerHeight;
+  }
+  if (document.body.clientWidth) {
+    if (document.body.clientWidth>0 && document.body.clientWidth<sw_min) sw_min=document.body.clientWidth;
+    if (document.body.clientHeight>0 && document.body.clientHeight<sh_min) sh_min=document.body.clientHeight;
+  }
+  if (sw_min==999999 || sh_min==999999) {
+    sw_min=800;
+    sh_min=600;
+  }
+  swide=sw_min;
+  shigh=sh_min;
+}
+
+function createDiv(height, width) {
+  var div=document.createElement("div");
+  div.style.position="absolute";
+  div.style.height=height+"px";
+  div.style.width=width+"px";
+  div.style.overflow="hidden";
+  return (div);
+}
+</script>
+</body>
+</html>

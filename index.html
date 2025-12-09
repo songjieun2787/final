@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>Witch's Lost Memory - Intro</title>
+
+  <style>
+    /* ===============================
+       📌 폰트 적용
+    =============================== */
+    @font-face {
+        font-family: 'GyeonggiMillenniumBackground';
+        src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2410-3@1.0/Batang_Regular.woff') format('woff');
+        font-weight: 400;
+        font-display: swap;
+    }
+    @font-face {
+        font-family: 'GyeonggiMillenniumBackground';
+        src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2410-3@1.0/Batang_Bold.woff') format('woff');
+        font-weight: 700;
+        font-display: swap;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #050608;
+      font-family: 'GyeonggiMillenniumBackground';
+      overflow: hidden;
+      height: 100vh;
+      color: white;
+    }
+
+    .stage {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    /* ===== 배경 이미지 ===== */
+    .house-img {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 1500px;
+      height: auto;
+      max-width: none;
+      transform: translate(-50%, -50%) scale(1);
+      opacity: 0;
+      filter: blur(6px);
+      transition: opacity 2.3s ease,
+                  transform 1.4s ease,
+                  filter 2.3s ease;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    body[data-step="2"] .house-img {
+      opacity: 1;
+      filter: blur(0px);
+    }
+
+    /* ===== 타이틀 ===== */
+    .title-wrapper {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -48%);
+      opacity: 0;
+      padding: 22px 40px;
+      background: rgba(0,0,0,0.35);
+      border-radius: 16px;
+      z-index: 3;
+      transition: opacity 1.2s ease, transform 1.2s ease;
+    }
+
+    body[data-step="1"] .title-wrapper {
+      opacity: 1;
+      transform: translate(-50%, -52%);
+    }
+
+    .title-img {
+      width: min(70vw, 900px);
+      display: block;
+      margin: 0 auto;
+      pointer-events: none;
+      filter: drop-shadow(0 0 30px rgba(0,0,0,0.9))
+              drop-shadow(0 0 50px rgba(0,0,0,0.7));
+    }
+
+    body.fade-title .title-wrapper {
+      opacity: 0;
+      transform: translate(-50%, -53%);
+    }
+
+    /* ===== 문 클릭 영역 ===== */
+    .door-hit {
+      position: absolute;
+      width: 180px;
+      height: 330px;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .door-hit.enabled {
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    #sparkContainer {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* ========================================
+       📌 화면 중앙 문구 + 반투명 박스
+    ======================================== */
+    .intro-text {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+
+      width: 1200px;        /* 검은 박스 가로 길이 */
+      max-width: 80%;       /* 화면이 좁을 때 자동 줄임 */
+      padding: 18px 40px;   /* 위아래 18, 좌우 40 */
+
+      background: rgba(0, 0, 0, 0.8);
+      border-radius: 1px;
+
+      text-align: center;
+      font-family: 'GyeonggiMillenniumBackground';
+      font-size: 28px;
+      font-weight: 400;
+      line-height: 1.4;
+
+      opacity: 0;
+      transition: opacity 1.2s ease;
+      z-index: 6;
+      pointer-events: none;
+
+      text-shadow: 0 0 6px rgba(0,0,0,0.8);
+    }
+
+    .intro-text.show {
+      opacity: 1;
+    }
+
+    /* ✦ Spark animation (작은 반짝이) */
+    .spark {
+      position: absolute;
+      opacity: 0;
+      animation: sparkAnim 2.3s ease-out forwards;
+      pointer-events: none;
+      filter: drop-shadow(0 0 6px currentColor);
+    }
+
+    .spark.star1 {
+      width: 20px;
+      height: 20px;
+      position: relative;
+    }
+    .spark.star1::before,
+    .spark.star1::after {
+      content: "";
+      position: absolute;
+      background: currentColor;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+    }
+    .spark.star1::before { width: 3px; height: 26px; }
+    .spark.star1::after  { width: 26px; height: 3px; }
+
+    .spark.star2 {
+      width: 22px;
+      height: 22px;
+      background: currentColor;
+      clip-path: polygon(
+        50% 0%, 61% 35%, 98% 35%,
+        68% 57%, 79% 91%, 50% 70%,
+        21% 91%, 32% 57%, 2% 35%, 39% 35%
+      );
+    }
+
+    @keyframes sparkAnim {
+      0%   { opacity: 0; }
+      20%  { opacity: 1; }
+      80%  { opacity: 1; }
+      100% { opacity: 0; }
+    }
+  </style>
+</head>
+
+<body data-step="0">
+
+  <!-- 🎵 클릭하면 재생될 BGM -->
+  <audio id="bgm" src="intro-bgm.mp3" preload="auto"></audio>
+
+  <div class="stage">
+
+    <div id="sparkContainer"></div>
+
+    <div class="title-wrapper">
+      <img src="title-placeholder.png" class="title-img">
+    </div>
+
+    <img src="house-wide.png" class="house-img" id="houseImg">
+
+    <div class="door-hit" id="doorHit"></div>
+
+    <!-- 📌 중앙 문구 -->
+    <div id="introText" class="intro-text">
+      인기척이 느껴진다...<br>
+      가까이 가서 문을 두드려 보자
+    </div>
+
+  </div>
+
+<script>
+let step = 0;
+let anim = false;
+
+const body        = document.body;
+const houseImg    = document.getElementById("houseImg");
+const doorHit     = document.getElementById("doorHit");
+const sparkContainer = document.getElementById("sparkContainer");
+const introText   = document.getElementById("introText");
+
+/* 🎵 BGM 관련 설정 */
+const bgm = document.getElementById("bgm");
+bgm.volume = 0.6;
+let bgmStarted = false;
+
+// 아무 곳이나 첫 클릭하면 BGM 재생
+window.addEventListener("click", () => {
+  if (!bgmStarted) {
+    bgm.play().catch(() => {});
+    bgmStarted = true;
+  }
+}, { once: true });
+
+/* ✦✧ 작은 랜덤 반짝이 */
+let sparkleInterval = setInterval(() => {
+  const s = document.createElement("div");
+  const type = Math.random() < 0.5 ? "star1" : "star2";
+  s.className = "spark " + type;
+
+  const colors = ["#ffffff", "#CFC0A8", "#A3A3C0"];
+  s.style.color = colors[Math.floor(Math.random() * colors.length)];
+
+  const scale = 0.5 + Math.random() * 1.7;
+  s.style.transform = `scale(${scale})`;
+
+  s.style.left = Math.random() * window.innerWidth + "px";
+  s.style.top  = Math.random() * window.innerHeight + "px";
+
+  sparkContainer.appendChild(s);
+  setTimeout(() => s.remove(), 2300);
+}, 600);
+
+
+/* ===== 단계 진행 로직 ===== */
+function next() {
+  if (anim) return;
+
+  // 스크롤 1: 타이틀 등장
+  if (step === 0) {
+    anim = true;
+    step = 1;
+    body.dataset.step = "1";
+    setTimeout(() => anim = false, 1200);
+    return;
+  }
+
+  // 스크롤 2: 배경 등장
+  if (step === 1) {
+    anim = true;
+    step = 2;
+    body.dataset.step = "2";
+    setTimeout(() => anim = false, 2300);
+    return;
+  }
+
+  // 스크롤 3: 중앙 문구 등장
+  if (step === 2) {
+    anim = true;
+    step = 3;
+    introText.classList.add("show");
+    setTimeout(() => anim = false, 300);
+    return;
+  }
+
+  // 스크롤 4: 문구 사라짐
+  if (step === 3) {
+    anim = true;
+    step = 4;
+    introText.classList.remove("show");
+    setTimeout(() => anim = false, 300);
+    return;
+  }
+
+  // 스크롤 5: 확대 + 문 클릭 가능
+  if (step === 4) {
+    anim = true;
+    step = 5;
+
+    body.classList.add("fade-title");
+
+    houseImg.style.transform =
+      "translate(-50%, -78%) scale(1.9)";
+
+    clearInterval(sparkleInterval);
+
+    setTimeout(() => {
+      doorHit.classList.add("enabled");
+      anim = false;
+    }, 1500);
+  }
+}
+
+/* ===== 휠로 진행 ===== */
+window.addEventListener("wheel", e => {
+  if (e.deltaY > 0) {
+    e.preventDefault();
+    next();
+  }
+}, { passive: false });
+
+/* ===== 문 클릭 시 main.html 이동 ===== */
+doorHit.addEventListener("click", () => {
+  if (step >= 5) {
+    window.location.href = "main.html";
+  }
+});
+</script>
+
+<!-- ===== 티커벨 스타일 큰 반짝이 스크립트 (원본 유지) ===== -->
+<script type="text/javascript">
+var colour="#ffffff";
+var sparkles=50;
+var x=ox=400, y=oy=300;
+var swide=800, shigh=600, sleft=sdown=0;
+var tiny=[], star=[], starv=[], starx=[], stary=[], tinyx=[], tinyy=[], tinyv=[];
+
+window.onload=function() { if (document.getElementById) {
+  for (var i=0; i<sparkles; i++) {
+    var rats=createDiv(3, 3);
+    rats.style.visibility="hidden";
+    rats.style.zIndex="999";
+    document.body.appendChild(tiny[i]=rats);
+    starv[i]=0; tinyv[i]=0;
+
+    rats=createDiv(5, 5);
+    rats.style.backgroundColor="transparent";
+    rats.style.visibility="hidden";
+    rats.style.zIndex="999";
+
+    var rlef=createDiv(1, 5);
+    var rdow=createDiv(5, 1);
+    rats.appendChild(rlef); rats.appendChild(rdow);
+
+    rlef.style.top="2px"; rlef.style.left="0px";
+    rdow.style.top="0px"; rdow.style.left="2px";
+
+    document.body.appendChild(star[i]=rats);
+  }
+  set_width();
+  sparkle();
+}}
+
+function sparkle() {
+  var c;
+  if (Math.abs(x-ox)>1 || Math.abs(y-oy)>1) {
+    ox=x; oy=y;
+    for (c=0; c<sparkles; c++) if (!starv[c]) {
+      star[c].style.left=(starx[c]=x)+"px";
+      star[c].style.top=(stary[c]=y+1)+"px";
+      star[c].style.clip="rect(0px, 5px, 5px, 0px)";
+      star[c].childNodes[0].style.backgroundColor=
+      star[c].childNodes[1].style.backgroundColor=colour;
+      star[c].style.visibility="visible";
+      starv[c]=50;
+      break;
+    }
+  }
+  for (c=0; c<sparkles; c++) {
+    if (starv[c]) update_star(c);
+    if (tinyv[c]) update_tiny(c);
+  }
+  setTimeout("sparkle()", 40);
+}
+
+function update_star(i) {
+  if (--starv[i]==25) star[i].style.clip="rect(1px, 4px, 4px, 1px)";
+  if (starv[i]) {
+    stary[i]+=1+Math.random()*3;
+    starx[i]+=(i%5-2)/5;
+    if (stary[i]<shigh+sdown) {
+      star[i].style.top=stary[i]+"px";
+      star[i].style.left=starx[i]+"px";
+    } else { star[i].style.visibility="hidden"; starv[i]=0; return; }
+  } else {
+    tinyv[i]=50;
+    tiny[i].style.top=(tinyy[i]=stary[i])+"px";
+    tiny[i].style.left=(tinyx[i]=starx[i])+"px";
+    tiny[i].style.width="2px";
+    tiny[i].style.height="2px";
+    tiny[i].style.backgroundColor=colour;
+
+    star[i].style.visibility="hidden";
+    tiny[i].style.visibility="visible";
+  }
+}
+
+function update_tiny(i) {
+  if (--tinyv[i]==25) {
+    tiny[i].style.width="1px";
+    tiny[i].style.height="1px";
+  }
+  if (tinyv[i]) {
+    tinyy[i]+=1+Math.random()*3;
+    tinyx[i]+=(i%5-2)/5;
+    if (tinyy[i]<shigh+sdown) {
+      tiny[i].style.top=tinyy[i]+"px";
+      tiny[i].style.left=tinyx[i]+"px";
+    } else { tiny[i].style.visibility="hidden"; tinyv[i]=0; return; }
+  } else tiny[i].style.visibility="hidden";
+}
+
+document.onmousemove=mouse;
+function mouse(e) {
+  if (e) { y=e.pageY; x=e.pageX; }
+  else { set_scroll(); y=event.y+sdown; x=event.x+sleft; }
+}
+
+window.onscroll=set_scroll;
+function set_scroll() {
+  if (typeof(self.pageYOffset)=='number') {
+    sdown=self.pageYOffset; sleft=self.pageXOffset;
+  } else if (document.body && (document.body.scrollTop || document.body.scrollLeft)) {
+    sdown=document.body.scrollTop; sleft=document.body.scrollLeft;
+  } else if (document.documentElement && (document.documentElement.scrollTop || document.documentElement.scrollLeft)) {
+    sleft=document.documentElement.scrollLeft; sdown=document.documentElement.scrollTop;
+  } else { sdown=0; sleft=0; }
+}
+
+window.onresize=set_width;
+function set_width() {
+  var sw_min=999999, sh_min=999999;
+  if (document.documentElement && document.documentElement.clientWidth) {
+    if (document.documentElement.clientWidth>0) sw_min=document.documentElement.clientWidth;
+    if (document.documentElement.clientHeight>0) sh_min=document.documentElement.clientHeight;
+  }
+  if (typeof(self.innerWidth)=='number') {
+    if (self.innerWidth>0 && self.innerWidth<sw_min) sw_min=self.innerWidth;
+    if (self.innerHeight>0 && self.innerHeight<sh_min) sh_min=self.innerHeight;
+  }
+  if (document.body.clientWidth) {
+    if (document.body.clientWidth>0 && document.body.clientWidth<sw_min) sw_min=document.body.clientWidth;
+    if (document.body.clientHeight>0 && document.body.clientHeight<sh_min) sh_min=document.body.clientHeight;
+  }
+  if (sw_min==999999 || sh_min==999999) { sw_min=800; sh_min=600; }
+  swide=sw_min; shigh=sh_min;
+}
+
+function createDiv(h, w) {
+  var div=document.createElement("div");
+  div.style.position="absolute";
+  div.style.height=h+"px";
+  div.style.width=w+"px";
+  div.style.overflow="hidden";
+  return div;
+}
+</script>
+
+</body>
+</html>
